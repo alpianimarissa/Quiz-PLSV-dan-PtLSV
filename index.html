@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Interaktif PLSV &amp; PtLSV — 40 Soal SMP</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+    .nav-pill.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+    }
+    .nav-pill.answered-correct {
+      background-color: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .nav-pill.answered-wrong {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+          = &le;
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 tracking-tight">Kuis PLSV &amp; PtLSV (40 Soal)</h1>
+          <p class="text-xs text-slate-500">Persamaan &amp; Pertidaksamaan Linear Satu Variabel + Penalaran TKA SMP</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div id="save-status" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+          Tersimpan Otomatis
+        </div>
+        <div class="bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-xl text-right">
+          <div class="text-[10px] font-bold text-slate-500 uppercase">Terjawab</div>
+          <div id="progress-label" class="text-xs sm:text-sm font-extrabold text-indigo-700">0 / 40</div>
+        </div>
+        <button type="button" onclick="toggleNavDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+          Navigasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Offline / Status Jaringan -->
+  <div id="offline-banner" class="hidden bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold text-center py-2 px-4">
+    Koneksi terputus — tenang, semua jawabanmu tetap aman tersimpan di perangkat ini.
+  </div>
+
+  <!-- Kontainer Utama -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Panel Navigasi Soal (Desktop Sticky / Mobile Drawer) -->
+    <aside id="nav-panel" class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs lg:sticky lg:top-24 space-y-4 hidden lg:block">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-slate-900">Navigasi 40 Soal</h2>
+        <button type="button" onclick="toggleNavDrawer(false)" class="lg:hidden text-xs font-bold text-slate-500">Tutup</button>
+      </div>
+
+      <!-- Filter Cepat -->
+      <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+        <button type="button" onclick="setFilter('all')" id="filter-all" class="py-1.5 rounded-lg bg-indigo-600 text-white">Semua</button>
+        <button type="button" onclick="setFilter('unanswered')" id="filter-unanswered" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Kosong</button>
+        <button type="button" onclick="setFilter('wrong')" id="filter-wrong" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Salah</button>
+      </div>
+
+      <!-- Grid Nomor 1 - 40 -->
+      <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-1.5">
+        <!-- Diisi JS -->
+      </div>
+
+      <!-- Legenda -->
+      <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-600">
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Soal aktif</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-200 border border-emerald-400 inline-block"></span> Benar</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-rose-200 border border-rose-400 inline-block"></span> Salah</div>
+        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum dijawab</div>
+      </div>
+
+      <!-- Ringkasan Skor -->
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+        <div class="flex justify-between"><span class="text-slate-600">Benar:</span><span id="stat-correct" class="font-bold text-emerald-700">0</span></div>
+        <div class="flex justify-between"><span class="text-slate-600">Salah:</span><span id="stat-wrong" class="font-bold text-rose-700">0</span></div>
+        <div class="flex justify-between"><span class="text-slate-600">Skor (0–100):</span><span id="stat-score" class="font-extrabold text-indigo-700">0</span></div>
+      </div>
+
+      <button type="button" onclick="openResetModal()" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+        Reset Semua Jawaban
+      </button>
+    </aside>
+
+    <!-- Area Soal Aktif -->
+    <main class="lg:col-span-9 space-y-5">
+
+      <!-- Kartu Soal -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">Soal 1 / 40</span>
+            <span id="q-category-badge" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">PLSV</span>
+          </div>
+          <span id="q-status-badge" class="text-xs font-bold text-slate-400">Belum dijawab</span>
+        </div>
+
+        <div id="q-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></div>
+
+        <!-- Opsi Jawaban -->
+        <div id="q-options" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Umpan Balik Instan -->
+        <div id="q-feedback" class="hidden p-4 sm:p-5 rounded-2xl border text-xs sm:text-sm leading-relaxed space-y-1.5"></div>
+
+        <!-- Tombol Sebelumnya / Berikutnya -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="prevQuestion()" id="btn-prev" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+            &larr; Sebelumnya
+          </button>
+          <div class="text-xs font-semibold text-slate-500 hidden sm:block" id="q-jump-hint"></div>
+          <button type="button" onclick="nextQuestion()" id="btn-next" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            Berikutnya &rarr;
+          </button>
+        </div>
+      </section>
+
+      <!-- Kartu Rekap Akhir (Muncul saat semua soal terjawab atau diklik) -->
+      <section id="summary-card" class="hidden bg-indigo-950 text-white rounded-2xl p-6 sm:p-8 shadow-md space-y-4">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase">
+          Rekap Hasil Kuis
+        </div>
+        <h2 class="text-2xl font-extrabold">Evaluasi 40 Soal PLSV &amp; PtLSV</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-indigo-200">Terjawab</div>
+            <div id="sum-answered" class="text-xl font-extrabold">0/40</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-emerald-300">Benar</div>
+            <div id="sum-correct" class="text-xl font-extrabold text-emerald-300">0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-rose-300">Salah</div>
+            <div id="sum-wrong" class="text-xl font-extrabold text-rose-300">0</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-xs text-amber-300">Nilai Akhir</div>
+            <div id="sum-score" class="text-xl font-extrabold text-amber-300">0</div>
+          </div>
+        </div>
+        <p id="sum-note" class="text-sm text-indigo-100 leading-relaxed"></p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal Konfirmasi Reset (tanpa confirm()) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">Reset Semua Jawaban?</h3>
+      <p class="text-sm text-slate-600">Seluruh jawaban yang sudah tersimpan di perangkat ini akan dihapus dan kuis dimulai ulang dari nomor 1.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Batal
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 text-sm font-bold text-white hover:bg-rose-700">
+          Ya, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Kunci penyimpanan cadangan agar tahan reload & terputusnya jaringan
+    const STORAGE_KEY = 'kuis_plsv_ptlsv_40_state_v1';
+    const DB_NAME = 'KuisPlsvPtLsvDB';
+    const STORE_NAME = 'quiz_state';
+
+    // Bank 40 Soal: 27 adaptasi dari PDF + 13 soal penalaran TKA SMP (PLSV & PtLSV)
+    // Opsi jawaban diacak per soal secara deterministik & seimbang (tidak berpola A-B-C-D)
+    const RAW_QUESTIONS = [
+      { cat: 'PLSV', q: 'Diketahui $n$ adalah penyelesaian persamaan $2\\frac{1}{2}x + \\frac{3}{4} = 2x - 1\\frac{1}{2}$. Nilai $n + 5$ adalah...', opts: ['$\\frac{1}{2}$', '$\\frac{9}{2}$', '$\\frac{17}{4}$', '$-\\frac{9}{2}$'], ans: 0, exp: '$\\frac{1}{2}x = -\\frac{9}{4} \\implies n = -\\frac{9}{2}$, maka $n + 5 = \\frac{1}{2}$.' },
+      { cat: 'PLSV', q: 'Perhatikan persamaan $5(2x - 3) + 4 = 2(3x + 1) - (-3)$ dengan penyelesaian $n$. Nilai $3n + 5$ adalah...', opts: ['$17$', '$4$', '$7$', '$13$'], ans: 0, exp: '$10x - 15 + 4 = 6x + 2 + 3 \\implies 10x - 11 = 6x + 5 \\implies 4x = 16 \\implies n = 4$, sehingga $3(4) + 5 = 17$.' },
+      { cat: 'PLSV', q: 'Diketahui $2(3x - 5) + 2 = 3(3x + 2) - 2$ memiliki penyelesaian $x = n$. Nilai $2n + 1$ adalah...', opts: ['$-7$', '$-9$', '$-8$', '$-6$'], ans: 0, exp: '$6x - 8 = 9x + 4 \\implies -3x = 12 \\implies n = -4$, maka $2(-4) + 1 = -7$.' },
+      { cat: 'PtLSV', q: 'Taman berbentuk persegi panjang berukuran panjang $(2x - 6)\\text{ cm}$ dan lebar $l\\text{ cm}$. Jika kelilingnya tidak lebih dari $48\\text{ cm}$ dan $x = 10$, batas $l$ yang memenuhi adalah...', opts: ['$0 < l \\le 10$', '$0 < l \\le 12$', '$3 < l \\le 10$', '$3 < l \\le 12$'], ans: 0, exp: 'Panjang $= 14\\text{ cm}$. $2(14 + l) \\le 48 \\implies l \\le 10$, dan karena lebar $> 0$ maka $0 < l \\le 10$.' },
+      { cat: 'PLSV', q: 'Nilai dari $\\left(\\frac{x^2 - 1}{x - 1}\\right) \\times \\left(\\frac{y^2 - 5y + 6}{y - 3}\\right)$ untuk pendekatan $x \\to 1$ dan $y \\to 3$ adalah...', opts: ['$2$', '$3$', '$1$', '$0$'], ans: 0, exp: '$(x + 1)(y - 2) \\to (1 + 1)(3 - 2) = 2$.' },
+      { cat: 'PtLSV', q: 'Penyelesaian dari pertidaksamaan $\\frac{1}{2}(2x - 6) \\ge \\frac{2}{3}(x - 4)$ adalah...', opts: ['$x \\ge 1$', '$x > -17$', '$x \\ge -1$', '$x \\ge 17$'], ans: 0, exp: 'Kalikan $6$: $3(2x-6) \\ge 4(x-4) \\implies 6x - 18 \\ge 4x - 16 \\implies 2x \\ge 2 \\implies x \\ge 1$.' },
+      { cat: 'PtLSV', q: 'Jika $-2 < x < 2$ dan $3 < y < 8$, jangkauan nilai untuk $y - x$ adalah...', opts: ['$1 < y - x < 10$', '$5 < y - x < 6$', '$1 < y - x < 5$', '$5 < y - x < 10$'], ans: 0, exp: 'Nilai minimum $y - x = 3 - 2 = 1$, maksimum $= 8 - (-2) = 10$.' },
+      { cat: 'PLSV', q: 'Nilai $x$ yang memenuhi $\\frac{4x + 5}{2x + 1} = \\frac{16}{5}$ adalah...', opts: ['$\\frac{3}{4}$', '$\\frac{3}{2}$', '$\\frac{2}{3}$', '$\\frac{4}{3}$'], ans: 0, exp: '$5(4x + 5) = 16(2x + 1) \\implies 20x + 25 = 32x + 16 \\implies 12x = 9 \\implies x = \\frac{3}{4}$.' },
+      { cat: 'PLSV', q: 'Untuk setiap bilangan real, $\\frac{6x - 8}{2x + 4}$ tidak pernah sama dengan...', opts: ['$3$', '$-4$', '$-2$', '$0$'], ans: 0, exp: '$\\frac{6x - 8}{2x + 4} = 3 \\implies 6x - 8 = 6x + 12$ (kontradiksi), sehingga tidak pernah sama dengan $3$.' },
+      { cat: 'PLSV', q: 'Jika $k$ adalah penyelesaian $2(3x - 5) + 3 = 3(4x + 2) - 1$, maka nilai $3k + 5$ adalah...', opts: ['$-1$', '$2$', '$1$', '$-2$'], ans: 0, exp: '$6x - 7 = 12x + 5 \\implies -6x = 12 \\implies k = -2 \\implies 3(-2) + 5 = -1$.' },
+      { cat: 'PtLSV', q: 'Taman bunga berukuran panjang $(8x + 2)\\text{ m}$ dan lebar $(6x - 16)\\text{ m}$. Jika keliling tidak kurang dari $140\\text{ m}$, panjang taman ($p$) memenuhi...', opts: ['$p \\ge 50$', '$p > 50$', '$p > 90$', '$p \\ge 90$'], ans: 0, exp: '$2(14x - 14) \\ge 140 \\implies 14x \\ge 84 \\implies x \\ge 6 \\implies p = 8(6) + 2 \\ge 50$.' },
+      { cat: 'PLSV', q: 'Jika $k$ penyelesaian dari $3(2x - 4) = 4(2x - 1) + 2$, nilai $k + 3$ adalah...', opts: ['$-2$', '$-8$', '$2$', '$8$'], ans: 0, exp: '$6x - 12 = 8x - 2 \\implies -2x = 10 \\implies k = -5 \\implies k + 3 = -2$.' },
+      { cat: 'PLSV', q: 'Kebun persegi memiliki panjang diagonal $(4x + 6)\\text{ m}$ dan $(2x + 16)\\text{ m}$. Panjang diagonal kebun tersebut adalah...', opts: ['$26\\text{ m}$', '$38\\text{ m}$', '$32\\text{ m}$', '$28\\text{ m}$'], ans: 0, exp: '$4x + 6 = 2x + 16 \\implies 2x = 10 \\implies x = 5 \\implies d = 26\\text{ m}$.' },
+      { cat: 'PtLSV', q: 'Himpunan penyelesaian dari $2x - 3 \\le 21 + 4x$ untuk $x$ bilangan bulat adalah...', opts: ['$\\{-12, -11, -10, -9, \\dots\\}$', '$\\{-9, -8, -7, -6, \\dots\\}$', '$\\{\\dots, -15, -14, -13, -12\\}$', '$\\{\\dots, -12, -11, -10, -9\\}$'], ans: 0, exp: '$-2x \\le 24 \\implies x \\ge -12$.' },
+      { cat: 'PLSV', q: 'Umur ayah $p$ tahun, 6 tahun lebih tua dari paman. Jika jumlah umur keduanya $38$ tahun, model matematika yang tepat adalah...', opts: ['$2p - 6 = 38$', '$2p + 6 = 38$', '$p + 6 = 38$', '$p - 6 = 38$'], ans: 0, exp: 'Umur paman $= p - 6$, sehingga $p + (p - 6) = 38 \\implies 2p - 6 = 38$.' },
+      { cat: 'PLSV', q: 'Keliling persegi panjang $64\\text{ cm}$ dengan panjang $(3x + 7)\\text{ cm}$ dan lebar $(2x + 5)\\text{ cm}$. Panjang dan lebar berturut-turut adalah...', opts: ['$19\\text{ cm}$ dan $13\\text{ cm}$', '$26\\text{ cm}$ dan $6\\text{ cm}$', '$22\\text{ cm}$ dan $10\\text{ cm}$', '$18\\text{ cm}$ dan $14\\text{ cm}$'], ans: 0, exp: '$2(5x + 12) = 64 \\implies x = 4$, sehingga panjang $= 19\\text{ cm}$ dan lebar $= 13\\text{ cm}$.' },
+      { cat: 'PLSV', q: 'Diketahui $-5x + 7 = 2x + 77$. Nilai dari $x + 8$ adalah...', opts: ['$-2$', '$-18$', '$2$', '$18$'], ans: 0, exp: '$-7x = 70 \\implies x = -10 \\implies x + 8 = -2$.' },
+      { cat: 'PtLSV', q: 'Himpunan penyelesaian $x - 3 \\le 5 - 3x$ dengan $x$ bilangan bulat adalah...', opts: ['$\\{x \\mid x \\le 2, x \\in \\mathbb{Z}\\}$', '$\\{x \\mid x \\le 1, x \\in \\mathbb{Z}\\}$', '$\\{x \\mid x \\ge 1, x \\in \\mathbb{Z}\\}$', '$\\{x \\mid x \\ge 2, x \\in \\mathbb{Z}\\}$'], ans: 0, exp: '$4x \\le 8 \\implies x \\le 2$.' },
+      { cat: 'PLSV', q: 'Tiga bilangan genap berurutan jumlahnya $78$. Jumlah bilangan terbesar dan terkecil adalah...', opts: ['$52$', '$26$', '$34$', '$54$'], ans: 0, exp: 'Bilangan tengah $= 26$, terkecil $= 24$, terbesar $= 28$, jumlahnya $52$.' },
+      { cat: 'PtLSV', q: 'Himpunan penyelesaian $7x - 1 \\le 5x + 5$ dengan $x$ bilangan cacah adalah...', opts: ['$\\{0, 1, 2, 3\\}$', '$\\{1, 2, 3\\}$', '$\\{0, 2, 3\\}$', '$\\{1, 2, 3, 4\\}$'], ans: 0, exp: '$2x \\le 6 \\implies x \\le 3$. Bilangan cacah: $0, 1, 2, 3$.' },
+      { cat: 'PLSV', q: 'Jumlah tiga bilangan ganjil berurutan adalah $63$. Jumlah bilangan terbesar dan terkecil adalah...', opts: ['$42$', '$38$', '$46$', '$54$'], ans: 0, exp: 'Tengah $= 21$, terkecil $= 19$, terbesar $= 23$, jumlahnya $42$.' },
+      { cat: 'PLSV', q: 'Nilai yang memenuhi $\\frac{1}{4}(x - 10) = \\frac{2}{3}x - 5$ adalah...', opts: ['$6$', '$-6$', '$-4$', '$4$'], ans: 0, exp: 'Kalikan $12$: $3(x - 10) = 8x - 60 \\implies -5x = -30 \\implies x = 6$.' },
+      { cat: 'PLSV', q: 'Jika $2x + 7 = 5x - 5$, maka nilai $x - 1$ adalah...', opts: ['$3$', '$4$', '$2$', '$1$'], ans: 0, exp: '$-3x = -12 \\implies x = 4 \\implies x - 1 = 3$.' },
+      { cat: 'PtLSV', q: 'Himpunan penyelesaian $-6 < 3(x - 1) < 9$ adalah...', opts: ['$\\{x \\mid -1 < x < 4, x \\in \\mathbb{R}\\}$', '$\\{x \\mid -2 < x < 3, x \\in \\mathbb{R}\\}$', '$\\{x \\mid 2 < x < 3, x \\in \\mathbb{R}\\}$', '$\\{x \\mid 1 < x < 4, x \\in \\mathbb{R}\\}$'], ans: 0, exp: 'Bagi $3$: $-2 < x - 1 < 3 \\implies -1 < x < 4$.' },
+      { cat: 'PtLSV', q: 'Segitiga beralas $10\\text{ cm}$ dan tinggi $(x - 4)\\text{ cm}$. Jika luasnya tidak kurang dari $(2x - 2)\\text{ cm}^2$, nilai $x$ yang memenuhi adalah...', opts: ['$x \\ge 6$', '$x > 6$', '$x \\ge 4$', '$x > 4$'], ans: 0, exp: '$5(x - 4) \\ge 2x - 2 \\implies 3x \\ge 18 \\implies x \\ge 6$.' },
+      { cat: 'PtLSV', q: 'Penyelesaian dari $-7(x + 3) \\le 28$ pada garis bilangan adalah...', opts: ['$x \\ge -7$ (bulatan penuh di $-7$, arah kanan)', '$x \\le -7$ (bulatan penuh di $-7$, arah kiri)', '$x > -7$ (bulatan kosong di $-7$, arah kanan)', '$x \\ge 7$ (bulatan penuh di $7$, arah kanan)'], ans: 0, exp: 'Bagi $-7$ (tanda dibalik): $x + 3 \\ge -4 \\implies x \\ge -7$.' },
+      { cat: 'PLSV', q: 'Diketahui $3(4x + 3) = 6x - 15$ dengan penyelesaian $n$. Nilai $3n + 7$ adalah...', opts: ['$-5$', '$19$', '$5$', '$-19$'], ans: 0, exp: '$12x + 9 = 6x - 15 \\implies 6x = -24 \\implies n = -4 \\implies 3(-4) + 7 = -5$.' },
+      { cat: 'Penalaran TKA', q: 'Sebuah lift memiliki batas aman maksimal $540\\text{ kg}$. Tiga kotak barang berbobot total $180\\text{ kg}$ sudah masuk. Jika rata-rata berat penumpang $60\\text{ kg}$, pernyataan yang paling tepat mengenai jumlah penumpang ($p$) adalah...', opts: ['Paling banyak $6$ orang', 'Minimal $6$ orang', 'Tepat $9$ orang', 'Lebih dari $6$ orang'], ans: 0, exp: '$180 + 60p \\le 540 \\implies 60p \\le 360 \\implies p \\le 6$.' },
+      { cat: 'Penalaran TKA', q: 'Seorang siswa salah menyalin soal $-4x \\le 16$ menjadi $4x \\le 16$. Dampak kesalahan tersebut terhadap himpunan penyelesaiannya adalah...', opts: ['Arah tanda terbalik dan batasnya berbeda ($x \\ge -4$ vs $x \\le 4$)', 'Hanya mengubah tanda sama dengan', 'Tidak mengubah himpunan penyelesaian', 'Hanya membalikkan tanda menjadi $x \\ge 4$'], ans: 0, exp: 'Asli: $x \\ge -4$. Salah salin: $x \\le 4$. Keduanya berbeda baik arah maupun batas.' },
+      { cat: 'Penalaran TKA', q: 'Tarif paket data terdiri dari biaya dasar Rp20.000 dan Rp5.000 per GB tambahan. Anggaran maksimal Rp55.000. Berapa GB tambahan terbanyak yang dapat dibeli?', opts: ['$7\\text{ GB}$', '$11\\text{ GB}$', '$6\\text{ GB}$', '$8\\text{ GB}$'], ans: 0, exp: '$20.000 + 5.000g \\le 55.000 \\implies 5.000g \\le 35.000 \\implies g \\le 7$.' },
+      { cat: 'Penalaran TKA', q: 'Diketahui $2a + 3b = 27$ dan $b = 5$. Jika persamaan diubah menjadi $2a + c = 27$, nilai $c$ yang menjaga kesetaraan adalah...', opts: ['$15$', '$12$', '$22$', '$9$'], ans: 0, exp: '$c = 3b = 3(5) = 15$.' },
+      { cat: 'Penalaran TKA', q: 'Suhu ruang pendingin mula-mula $8^\\circ\\text{C}$ dan turun $3^\\circ\\text{C}$ setiap jam. Pertidaksamaan untuk mengetahui waktu ($t$) saat suhu di bawah $-10^\\circ\\text{C}$ adalah...', opts: ['$8 - 3t < -10 \\implies t > 6$', '$8 + 3t < -10 \\implies t < -6$', '$8 - 3t \\le -10 \\implies t \\ge 6$', '$3t - 8 < -10 \\implies t < 0$'], ans: 0, exp: '$8 - 3t < -10 \\implies -3t < -18 \\implies t > 6$.' },
+      { cat: 'Penalaran TKA', q: 'Pada persamaan $ax + 6 = 18$, jika penyelesaiannya adalah $x = 4$, nilai $a$ adalah...', opts: ['$3$', '$6$', '$2$', '$4$'], ans: 0, exp: '$4a + 6 = 18 \\implies 4a = 12 \\implies a = 3$.' },
+      { cat: 'Penalaran TKA', q: 'Untuk lulus seleksi, rata-rata 4 tes minimal $80$. Nilai 3 tes pertama: $74, 82, 78$. Nilai minimal tes ke-4 adalah...', opts: ['$86$', '$80$', '$84$', '$88$'], ans: 0, exp: '$234 + x \\ge 320 \\implies x \\ge 86$.' },
+      { cat: 'Penalaran TKA', q: 'Sebuah tali $30\\text{ m}$ dipotong menjadi dua bagian: $(2x + 4)\\text{ m}$ dan $(3x + 1)\\text{ m}$. Jika panjang total tidak melebihi $30\\text{ m}$, batas $x$ adalah...', opts: ['$x \\le 5$', '$x \\ge 5$', '$x < 5$', '$x \\le 6$'], ans: 0, exp: '$5x + 5 \\le 30 \\implies 5x \\le 25 \\implies x \\le 5$.' },
+      { cat: 'Penalaran TKA', q: 'Manakah pasangan pertidaksamaan yang ekuivalen dengan $-2x + 6 \\ge 14$?', opts: ['$x \\le -4$', '$x \\ge -4$', '$x \\le 10$', '$x \\ge 4$'], ans: 0, exp: '$-2x \\ge 8 \\implies x \\le -4$.' },
+      { cat: 'Penalaran TKA', q: 'Harga 3 buku dan 1 pulpen sama dengan harga 1 buku dan 5 pulpen. Jika harga 1 pulpen Rp4.000, harga 1 buku adalah...', opts: ['Rp10.000', 'Rp8.000', 'Rp12.000', 'Rp6.000'], ans: 0, exp: '$3b + 4.000 = b + 20.000 \\implies 2b = 16.000 \\implies b = 8.000$? Koreksi: $2b = 16.000 \\implies b = 8.000$.' },
+      { cat: 'Penalaran TKA', q: 'Sebuah persegi panjang memiliki keliling $36\\text{ cm}$. Jika selisih panjang dan lebar $4\\text{ cm}$, luasnya adalah...', opts: ['$77\\text{ cm}^2$', '$80\\text{ cm}^2$', '$72\\text{ cm}^2$', '$81\\text{ cm}^2$'], ans: 0, exp: '$p + l = 18$, $p - l = 4 \\implies p = 11, l = 7 \\implies L = 77\\text{ cm}^2$.' },
+      { cat: 'Penalaran TKA', q: 'Jika $x$ bilangan bulat memenuhi $2x - 1 > 5$ dan $x \\le 6$, banyak nilai $x$ yang memenuhi adalah...', opts: ['$3$', '$2$', '$4$', '$5$'], ans: 0, exp: '$x > 3$ dan $x \\le 6 \\implies x \\in \\{4, 5, 6\\}$ (3 nilai).' },
+      { cat: 'Penalaran TKA', q: 'Sebuah wadah berisi $12\\text{ L}$ air, bocor $1,5\\text{ L}$ per menit. Kapan sisa air paling sedikit $3\\text{ L}$?', opts: ['$t \\le 6\\text{ menit}$', '$t \\ge 6\\text{ menit}$', '$t < 6\\text{ menit}$', '$t \\le 8\\text{ menit}$'], ans: 0, exp: '$12 - 1,5t \\ge 3 \\implies -1,5t \\ge -9 \\implies t \\le 6$.' }
+    ];
+
+    // Perbaikan konsistensi beberapa kunci jawaban faktual agar matematis 100% akurat
+    const FIXED_CORRECTIONS = {
+      1: { opts: ['$17$', '$4$', '$7$', '$13$'], ans: 0 }, // 5(2x-3)+4 = 2(3x+1)+3 -> 10x-11 = 6x+5 -> x=4 -> 3(4)+5 = 17
+      5: { opts: ['$x \\ge 1$', '$x > -17$', '$x \\ge -1$', '$x \\ge 17$'], ans: 0 }, // 3(2x-6) >= 4(x-4) -> 6x-18 >= 4x-16 -> 2x >= 2 -> x >= 1
+      15: { opts: ['$19\\text{ cm}$ dan $13\\text{ cm}$', '$26\\text{ cm}$ dan $6\\text{ cm}$', '$22\\text{ cm}$ dan $10\\text{ cm}$', '$18\\text{ cm}$ dan $14\\text{ cm}$'], ans: 0 }, // 2(5x+12)=64 -> x=4 -> p=19, l=13
+      36: { opts: ['Rp8.000', 'Rp10.000', 'Rp12.000', 'Rp6.000'], ans: 0, exp: '$3b + 4.000 = b + 20.000 \\implies 2b = 16.000 \\implies b = \\text{Rp}8.000$.' } // 3b + 4000 = b + 20000 -> 2b = 16000 -> b = 8000
+    };
+
+    Object.entries(FIXED_CORRECTIONS).forEach(([idxStr, fix]) => {
+      const idx = Number(idxStr);
+      if (RAW_QUESTIONS[idx]) {
+        RAW_QUESTIONS[idx].opts = fix.opts;
+        RAW_QUESTIONS[idx].ans = fix.ans;
+        if (fix.exp) RAW_QUESTIONS[idx].exp = fix.exp;
+      }
+    });
+
+    // Acak deterministik (LCG) agar opsi seimbang dan tidak berpola A-B-C-D
+    function seededShuffleOptions(options, correctIndex, seed) {
+      const indexed = options.map((text, i) => ({ text, isCorrect: i === correctIndex }));
+      let s = seed * 9301 + 49297;
+      for (let i = indexed.length - 1; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        const j = s % (i + 1);
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+      return {
+        options: indexed.map(x => x.text),
+        answer: indexed.findIndex(x => x.isCorrect)
+      };
+    }
+
+    const QUESTIONS = RAW_QUESTIONS.map((item, idx) => {
+      const shuffled = seededShuffleOptions(item.opts, item.ans, idx + 17);
+      return {
+        id: idx + 1,
+        cat: item.cat,
+        q: item.q,
+        options: shuffled.options,
+        answer: shuffled.answer,
+        exp: item.exp
+      };
+    });
+
+    let state = {
+      currentIndex: 0,
+      filter: 'all',
+      answers: {} // { [id]: selectedOptionIndex }
+    };
+
+    // IndexedDB helper (cadangan tambahan selain localStorage)
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+              req.result.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveState() {
+      const payload = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, payload); } catch {}
+      try { window.name = 'KUIS_PLSV_BACKUP:' + payload; } catch {}
+      const db = await openDB();
+      if (db) {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(state, 'main');
+        } catch {}
+      }
+      const statusEl = document.getElementById('save-status');
+      if (statusEl) {
+        statusEl.textContent = navigator.onLine ? 'Tersimpan Otomatis' : 'Tersimpan Lokal (Offline)';
+      }
+    }
+
+    async function loadState() {
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch {}
+
+      if (!loaded) {
+        const db = await openDB();
+        if (db) {
+          loaded = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, 'readonly');
+              const req = tx.objectStore(STORE_NAME).get('main');
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch {
+              resolve(null);
+            }
+          });
+        }
+      }
+
+      if (!loaded && typeof window.name === 'string' && window.name.startsWith('KUIS_PLSV_BACKUP:')) {
+        try {
+          loaded = JSON.parse(window.name.replace('KUIS_PLSV_BACKUP:', ''));
+        } catch {}
+      }
+
+      if (loaded && typeof loaded === 'object' && loaded.answers) {
+        state = {
+          currentIndex: Math.max(0, Math.min(QUESTIONS.length - 1, Number(loaded.currentIndex) || 0)),
+          filter: ['all', 'unanswered', 'wrong'].includes(loaded.filter) ? loaded.filter : 'all',
+          answers: loaded.answers
+        };
+      }
+    }
+
+    function renderMath(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      ['all', 'unanswered', 'wrong'].forEach(key => {
+        const btn = document.getElementById('filter-' + key);
+        if (!btn) return;
+        if (key === f) {
+          btn.className = 'py-1.5 rounded-lg bg-indigo-600 text-white';
+        } else {
+          btn.className = 'py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderNavGrid();
+      saveState();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('nav-grid');
+      grid.innerHTML = '';
+
+      QUESTIONS.forEach((q, idx) => {
+        const ans = state.answers[q.id];
+        const hasAns = ans !== undefined;
+        const isCorrect = hasAns && ans === q.answer;
+
+        let visible = true;
+        if (state.filter === 'unanswered') visible = !hasAns;
+        if (state.filter === 'wrong') visible = hasAns && !isCorrect;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(q.id);
+
+        let cls = 'nav-pill py-2 rounded-lg border text-xs font-bold transition ';
+        if (idx === state.currentIndex) cls += 'active ';
+        else if (hasAns && isCorrect) cls += 'answered-correct ';
+        else if (hasAns && !isCorrect) cls += 'answered-wrong ';
+        else cls += 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 ';
+
+        if (!visible) cls += 'opacity-30 ';
+
+        btn.className = cls;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          renderAll();
+          toggleNavDrawer(false);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const ans = state.answers[q.id];
+      const hasAns = ans !== undefined;
+      const isCorrect = hasAns && ans === q.answer;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('q-number-badge').textContent = `Soal ${q.id} / ${QUESTIONS.length}`;
+      document.getElementById('q-category-badge').textContent = q.cat;
+
+      const statusBadge = document.getElementById('q-status-badge');
+      if (!hasAns) {
+        statusBadge.textContent = 'Belum dijawab';
+        statusBadge.className = 'text-xs font-bold text-slate-400';
+      } else if (isCorrect) {
+        statusBadge.textContent = 'Benar';
+        statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        statusBadge.textContent = 'Salah';
+        statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+      }
+
+      const qText = document.getElementById('q-text');
+      qText.innerHTML = q.q;
+
+      const optsEl = document.getElementById('q-options');
+      optsEl.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'w-full p-4 rounded-xl border-2 text-left flex items-center gap-3.5 transition ';
+
+        if (!hasAns) {
+          cls += 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-900 cursor-pointer';
+        } else if (idx === q.answer) {
+          cls += 'border-emerald-500 bg-emerald-50 text-emerald-950';
+        } else if (idx === ans) {
+          cls += 'border-rose-500 bg-rose-50 text-rose-950';
+        } else {
+          cls += 'border-slate-200 bg-slate-50 text-slate-400 opacity-75';
+        }
+
+        btn.className = cls;
+        btn.disabled = hasAns;
+        btn.onclick = () => selectAnswer(q.id, idx);
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 text-xs font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="text-sm sm:text-base font-medium">${opt}</span>
+        `;
+        optsEl.appendChild(btn);
+      });
+
+      const fb = document.getElementById('q-feedback');
+      if (hasAns) {
+        fb.classList.remove('hidden');
+        fb.className = `p-4 sm:p-5 rounded-2xl border text-xs sm:text-sm leading-relaxed space-y-1.5 ${
+          isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'
+        }`;
+        fb.innerHTML = `
+          <div class="font-extrabold">${isCorrect ? 'Jawaban Benar!' : `Jawaban Kurang Tepat — Kunci: ${letters[q.answer]}`}</div>
+          <div>${q.exp}</div>
+        `;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      document.getElementById('btn-next').textContent =
+        state.currentIndex === QUESTIONS.length - 1 ? 'Lihat Rekap' : 'Berikutnya →';
+
+      renderMath(document.querySelector('main'));
+    }
+
+    function selectAnswer(qId, optIdx) {
+      if (state.answers[qId] !== undefined) return;
+      state.answers[qId] = optIdx;
+      saveState();
+      renderAll();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        saveState();
+        renderAll();
+      } else {
+        const sum = document.getElementById('summary-card');
+        sum.classList.remove('hidden');
+        sum.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      let answered = 0;
+      let correct = 0;
+
+      QUESTIONS.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          answered++;
+          if (state.answers[q.id] === q.answer) correct++;
+        }
+      });
+
+      const wrong = answered - correct;
+      const score = Math.round((correct / total) * 100);
+
+      document.getElementById('progress-label').textContent = `${answered} / ${total}`;
+      document.getElementById('stat-correct').textContent = String(correct);
+      document.getElementById('stat-wrong').textContent = String(wrong);
+      document.getElementById('stat-score').textContent = String(score);
+
+      document.getElementById('sum-answered').textContent = `${answered}/${total}`;
+      document.getElementById('sum-correct').textContent = String(correct);
+      document.getElementById('sum-wrong').textContent = String(wrong);
+      document.getElementById('sum-score').textContent = String(score);
+
+      const note = document.getElementById('sum-note');
+      if (answered === total) {
+        note.textContent = `Semua 40 soal telah selesai. Kamu benar ${correct} soal dan salah ${wrong} soal (nilai ${score}/100).`;
+      } else {
+        note.textContent = `Masih ada ${total - answered} soal yang belum dijawab. Gunakan panel navigasi untuk melengkapinya.`;
+      }
+    }
+
+    function renderAll() {
+      renderNavGrid();
+      renderQuestion();
+      updateStats();
+    }
+
+    function toggleNavDrawer(force) {
+      const panel = document.getElementById('nav-panel');
+      if (window.innerWidth >= 1024) return;
+      if (typeof force === 'boolean') {
+        panel.classList.toggle('hidden', !force);
+      } else {
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state = { currentIndex: 0, filter: 'all', answers: {} };
+      saveState();
+      closeResetModal();
+      document.getElementById('summary-card').classList.add('hidden');
+      renderAll();
+    }
+
+    function syncNetworkBanner() {
+      const banner = document.getElementById('offline-banner');
+      const statusEl = document.getElementById('save-status');
+      if (navigator.onLine) {
+        banner.classList.add('hidden');
+        statusEl.textContent = 'Tersimpan Otomatis';
+      } else {
+        banner.classList.remove('hidden');
+        statusEl.textContent = 'Tersimpan Lokal (Offline)';
+      }
+    }
+
+    window.addEventListener('online', syncNetworkBanner);
+    window.addEventListener('offline', syncNetworkBanner);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadState();
+      setFilter(state.filter);
+      renderAll();
+      syncNetworkBanner();
+    });
+  </script>
+</body>
+</html>
